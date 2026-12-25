@@ -1,0 +1,175 @@
+*spacefind.txt*  Find a file by its name or by its content.
+
+Author:  Alexiisgrd
+License: MIT (see the LICENSE file)
+Requires: Vim 8.0 or later
+
+==============================================================================
+CONTENTS                                                  *spacefind-contents*
+
+  1. Introduction ............................ |spacefind-intro|
+  2. Usage ................................... |spacefind-usage|
+  3. Keys in the finder ...................... |spacefind-keys|
+  4. Commands and mappings ................... |spacefind-commands|
+  5. Options ................................. |spacefind-options|
+  6. Highlight groups ........................ |spacefind-highlight|
+  7. How files are listed and searched ....... |spacefind-backends|
+
+==============================================================================
+1. INTRODUCTION                                              *spacefind-intro*
+
+Press <Space><Space> in normal mode: a box opens in the middle of the
+screen, with a prompt at its top. Type a word: the list shows the files
+whose path contains that word. Press <C-g> to switch to grep mode: the list
+now shows the lines of the files that contain the word. Press <Enter> to
+open the selected file.
+
+The plugin works with every Vim from 8.0.0000 on. Vim 8.0 has no popup
+window, so the box is drawn with plain ASCII characters (+ - |) in a
+temporary tab page, over a dimmed copy of the current window. Your windows,
+tab pages and options are restored when the finder closes.
+
+==============================================================================
+2. USAGE                                                     *spacefind-usage*
+
+Files mode ~
+The query is matched against the path of every file below the current
+directory. Several words separated by spaces must all be found, in any
+order. Files whose name (not their directory) contains the last word come
+first, then shorter paths.
+
+Grep mode ~
+The query is searched, as plain text, inside the files. Each result is shown
+as "path:line: text". Opening a result puts the cursor on the match.
+The search starts when the query has |g:spacefind_grep_min_chars| characters.
+
+Case ~
+The search ignores case, unless the query contains an upper case letter
+("smart case"). See |g:spacefind_smartcase|.
+
+==============================================================================
+3. KEYS IN THE FINDER                                         *spacefind-keys*
+
+  <C-g> or <Tab>          switch between files mode and grep mode
+  <C-j> <C-n> <Down>      select the next result
+  <C-k> <C-p> <Up>        select the previous result
+  <CR>                    open the selected file
+  <C-x> or <C-s>          open it in a horizontal split
+  <C-v>                   open it in a vertical split
+  <C-t>                   open it in a new tab page
+  <BS> or <C-h>           delete the last character
+  <C-w>                   delete the last word
+  <C-u>                   clear the query
+  <Esc> or <C-c>          close the finder
+
+==============================================================================
+4. COMMANDS AND MAPPINGS                                  *spacefind-commands*
+
+                                                                  *:SpaceFind*
+:SpaceFind [query]      Open the finder in files mode. The optional [query]
+                        is typed in the prompt.
+
+                                                                  *:SpaceGrep*
+:SpaceGrep [query]      Open the finder in grep mode.
+
+                                                         *<Plug>(spacefind)*
+                                                    *<Plug>(spacefind-grep)*
+Both mappings exist in normal mode and in visual mode. In visual mode the
+selected text becomes the query.
+
+By default the plugin maps <Space><Space> to <Plug>(spacefind) in normal and
+visual mode, unless that key is already mapped. To choose your own keys: >
+
+    let g:spacefind_no_mappings = 1
+    nmap <Leader>f <Plug>(spacefind)
+    nmap <Leader>g <Plug>(spacefind-grep)
+    xmap <Leader>f <Plug>(spacefind)
+<
+==============================================================================
+5. OPTIONS                                                 *spacefind-options*
+
+                                                     *g:spacefind_no_mappings*
+g:spacefind_no_mappings     Set to 1 to skip the default <Space><Space>
+                            mapping. Default: 0
+
+                                                          *g:spacefind_height*
+g:spacefind_height          Number of result lines in the box. Default: 12
+
+                                                      *g:spacefind_background*
+g:spacefind_background      1: show the current window, dimmed, behind the
+                            box. 0: show an empty background. Default: 1
+
+                                                       *g:spacefind_smartcase*
+g:spacefind_smartcase       1: ignore case unless the query has an upper case
+                            letter. 0: always ignore case. Default: 1
+
+                                                          *g:spacefind_ignore*
+g:spacefind_ignore          Directories that are never listed or searched
+                            (when Git is not used).
+                            Default: ['.git', '.hg', '.svn', 'node_modules']
+
+                                                     *g:spacefind_max_results*
+g:spacefind_max_results     Maximum number of results shown. Default: 500
+
+                                                       *g:spacefind_max_files*
+g:spacefind_max_files       Maximum number of files listed. Default: 100000
+
+                                                  *g:spacefind_grep_min_chars*
+g:spacefind_grep_min_chars  Grep only when the query has at least this many
+                            characters. Default: 2
+
+                                                        *g:spacefind_grep_max*
+g:spacefind_grep_max        Maximum number of lines read from grep.
+                            Default: 2000
+
+                                                    *g:spacefind_file_command*
+g:spacefind_file_command    Shell command that prints one file per line.
+                            Empty: choose automatically. "internal": use
+                            Vim's |glob()| only. Default: '' >
+
+    let g:spacefind_file_command = 'fd --type f'
+<
+                                                    *g:spacefind_grep_command*
+g:spacefind_grep_command    Shell command that prints "path:line:text" lines.
+                            "%s" is replaced by the escaped query. Empty:
+                            choose automatically. "internal": search with
+                            Vim script only. Default: '' >
+
+    let g:spacefind_grep_command = 'ag --nocolor --vimgrep -Q %s'
+<
+==============================================================================
+6. HIGHLIGHT GROUPS                                      *spacefind-highlight*
+
+  SpaceFindBackground the dimmed text behind the box  (default: Comment)
+  SpaceFindBox        the inside of the box           (default: Normal)
+  SpaceFindBorder     the + - | border                (default: Normal)
+  SpaceFindTitle      the "SpaceFind" title           (default: Title)
+  SpaceFindModeFile   the " FILES " label             (default: Search)
+  SpaceFindModeGrep   the " GREP " label              (default: IncSearch)
+  SpaceFindPrompt     the ">" sign                    (default: Question)
+  SpaceFindCursor     the cursor after the query      (default: reverse)
+  SpaceFindSelected   the selected result             (default: Visual)
+  SpaceFindMatch      the query in the results        (default: Search)
+  SpaceFindDir        the directory part of a path    (default: Comment)
+  SpaceFindPath       the path in grep mode           (default: Directory)
+  SpaceFindLnum       the line number in grep mode    (default: LineNr)
+  SpaceFindInfo       messages such as "no match"     (default: Comment)
+
+Example: >
+    highlight link SpaceFindMatch Todo
+<
+==============================================================================
+7. HOW FILES ARE LISTED AND SEARCHED                      *spacefind-backends*
+
+The first tool found is used:
+
+  Listing files                     Searching inside files
+  1. git ls-files (in a Git repo)   1. git grep (in a Git repo)
+  2. rg --files                     2. rg
+  3. find (not on Windows)          3. grep -r (not on Windows)
+  4. Vim's glob()                   4. Vim script (readfile())
+
+In a Git repository, untracked files are included and ignored files are
+skipped. Paths are relative to the current directory.
+
+ vim:tw=78:ts=8:ft=help:norl:
