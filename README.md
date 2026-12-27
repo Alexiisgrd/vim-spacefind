@@ -1,5 +1,7 @@
 # vim-spacefind
 
+English | [French](README.fr.md)
+
 Find a file by its **name** or by its **content**, without leaving Vim.
 
 Press `<Space><Space>`: a box opens in the middle of the screen. Type a word:
